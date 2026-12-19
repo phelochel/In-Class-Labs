@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Joke</title>
+</head>
+<body>
+
+    <h1>Random Joke</h1>
+
+    <button id="get-joke" disabled>Get a Joke</button>
+    <p id="joke" aria-live="polite">Loading jokes...</p>
+    
+    <script>
+
+        const getJoke = document.getElementById("get-joke");
+        const joke = document.getElementById("joke");
+        let jokeList = [];
+
+        async function fetchJokes() {
+            const response = await fetch("jokes.json");
+            if (!response.ok) {
+                throw new Error(`Could not load jokes (${response.status}).`);
+            }
+            const data = await response.json();
+            if (!Array.isArray(data.jokes) || data.jokes.length === 0) {
+                throw new Error("The jokes list is empty or invalid.");
+            }
+            jokeList = data.jokes;
+            getJoke.disabled = false;
+            joke.textContent = "Click the button to see a joke.";
+        }
+
+        getJoke.addEventListener("click", function () {
+            const randomIndex = Math.floor(Math.random() * jokeList.length);
+            joke.textContent = jokeList[randomIndex];
+        });
+
+        fetchJokes().catch(function (error) {
+            joke.textContent = `Unable to load jokes: ${error.message}`;
+        });
+
+    </script>
+
+</body>
+</html>
